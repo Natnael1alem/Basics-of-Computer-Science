@@ -11,7 +11,7 @@ Welcome! this site is a collection of beginner-friendly C programming practice n
 - [Loops](loops.qmd)
 - [Arrays](arrays.qmd)
 - [Functions](functions.qmd)
-- Pointers - to be added
+- [Pointers](pointers.qmd)
 
 ## How to use the notebooks
 

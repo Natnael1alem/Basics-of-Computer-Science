@@ -1,0 +1,1805 @@
+---
+title: "C Pointers"
+---
+
+## Description
+
+This notebook covers pointers in C. It starts with addresses and dereferencing, then moves through pointers as function parameters, pointers and arrays, arrays passed to functions, strings as `char` pointers, `NULL` and pointers to pointers, dynamic memory with `malloc` and `free`, and finally mixed practice that combines everything.
+
+## How to use the notebook
+
+* **Predict the output:** Do not run the program at first. Write down exactly what it prints, paying attention to spaces, formatting, and new lines.
+* **Write a program:** Write the complete program, compile it, run it, and compare your output with the expected output.
+* **Optional practice:** Questions marked (Optional) revisit previously introduced concepts with small variations for additional practice.
+* **Input questions:** Print the exact prompts and labels shown in the expected output.
+* **Follow the sequence:** Work through the exercises in order, as later questions build on concepts introduced earlier.
+* **Ask LLMs:** Copy the question and its solution into an LLM such as ChatGPT, Gemini or Claude and ask it to explain step by step how they work.
+
+## Part 1: Addresses and Dereferencing
+
+A pointer is a variable that stores the address of another variable.
+
+* `int *p;` declares a pointer to an `int`.
+* `&x` is the address of `x`.
+* `*p` is the variable that `p` points to. It can be read and written.
+
+### 1. Reading Through a Pointer
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int main() {
+    int x = 10;
+    int *p = &x;
+
+    printf("%d\n", x);
+    printf("%d\n", *p);
+    printf("%d\n", p == &x);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+10
+10
+1
+```
+`p` holds the address of `x`, so `*p` reads the same value as `x`. The comparison `p == &x` is true, which gives `1`.
+:::
+
+### 2. Writing Through a Pointer
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int main() {
+    int x = 4;
+    int *p = &x;
+
+    *p = 9;
+    printf("%d\n", x);
+    *p = *p + 3;
+    printf("%d\n", x);
+    printf("%d\n", *p * 2);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+9
+12
+24
+```
+Assigning to `*p` changes `x` itself. `x` becomes `9`, then `12`, and `*p * 2` is `24`.
+:::
+
+### 3. Two Pointers, One Variable
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int main() {
+    int n = 5;
+    int *p = &n;
+    int *q = &n;
+
+    *p = *p + 1;
+    *q = *q * 2;
+    printf("%d %d %d\n", n, *p, *q);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+12 12 12
+```
+Both pointers point to `n`. `n` goes from `5` to `6` through `p`, then from `6` to `12` through `q`. All three expressions read the same variable.
+:::
+
+### 4. Moving a Pointer to Another Variable
+**Question:** Predict the output. Pay attention to the line `p = &b;`.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int main() {
+    int a = 3, b = 8;
+    int *p = &a;
+
+    printf("%d\n", *p);
+    *p = 10;
+    p = &b;
+    printf("%d\n", *p);
+    *p = *p + a;
+    printf("%d %d\n", a, b);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+3
+8
+10 18
+```
+`*p = 10` changes `a`. After `p = &b`, the pointer refers to `b`, so `*p` is `8`. Then `*p = *p + a` stores `8 + 10 = 18` in `b`.
+:::
+
+### 5. Read a Number Through a Pointer
+**Question:** Declare an `int` and a pointer to it. Read the number with `scanf` using the pointer, not `&number`. Print the double of the number using the pointer.
+
+**Expected Program Output** (Input: 7)**:**
+```text
+Enter a number: 7
+Double: 14
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+int main() {
+    int number;
+    int *p = &number;
+
+    printf("Enter a number: ");
+    scanf("%d", p);
+    printf("Double: %d\n", *p * 2);
+    return 0;
+}
+```
+`scanf` needs an address. `p` already holds one, so it is passed without `&`.
+:::
+
+### 6. Pointers to Other Types (Optional)
+**Question:** Predict the output. The character `'A'` has the code `65`.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int main() {
+    double d = 2.5;
+    double *dp = &d;
+    char c = 'A';
+    char *cp = &c;
+
+    *dp = *dp * 2;
+    *cp = *cp + 2;
+
+    printf("%.1f\n", d);
+    printf("%c\n", c);
+    printf("%d\n", *cp);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+5.0
+C
+67
+```
+A pointer must match the type it points to. `d` becomes `5.0`, and `c` becomes the character with code `67`, which is `'C'`. Printing `*cp` with `%d` shows the code.
+:::
+
+### 7. Swap Without a Function
+**Question:** Read two integers. Create a pointer for each one. Swap the two values using only the pointers and one temporary variable. Print the swapped values.
+
+**Expected Program Output** (Input: 4 9)**:**
+```text
+Enter two integers: 4 9
+Swapped: 9 4
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+int main() {
+    int a, b;
+    printf("Enter two integers: ");
+    scanf("%d %d", &a, &b);
+
+    int *pa = &a;
+    int *pb = &b;
+    int temp = *pa;
+    *pa = *pb;
+    *pb = temp;
+
+    printf("Swapped: %d %d\n", a, b);
+    return 0;
+}
+```
+The temporary variable keeps the first value safe before it is overwritten.
+:::
+
+## Part 2: Pointers as Function Parameters
+
+C passes arguments by value, so a function works on copies. To let a function change a variable of the caller, pass the address of that variable and dereference it inside the function.
+
+### 8. Call by Value
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+void addTen(int n) {
+    n = n + 10;
+    printf("Inside: %d\n", n);
+}
+
+int main() {
+    int x = 5;
+    addTen(x);
+    printf("Outside: %d\n", x);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+Inside: 15
+Outside: 5
+```
+`n` is a copy of `x`. Changing the copy does not change `x`.
+:::
+
+### 9. Call by Pointer
+**Question:** Predict the output. Compare it with Question 8.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+void addTen(int *n) {
+    *n = *n + 10;
+    printf("Inside: %d\n", *n);
+}
+
+int main() {
+    int x = 5;
+    addTen(&x);
+    printf("Outside: %d\n", x);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+Inside: 15
+Outside: 15
+```
+The function receives the address of `x`, so `*n` is `x` itself.
+:::
+
+### 10. Swap Function
+**Question:** Write a function `void swap(int *a, int *b)` that swaps two integers. Read two integers in `main`, print them, call `swap`, and print them again.
+
+**Expected Program Output** (Input: 3 9)**:**
+```text
+Enter two integers: 3 9
+Before: a = 3, b = 9
+After: a = 9, b = 3
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+void swap(int *a, int *b) {
+    int temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+int main() {
+    int a, b;
+    printf("Enter two integers: ");
+    scanf("%d %d", &a, &b);
+
+    printf("Before: a = %d, b = %d\n", a, b);
+    swap(&a, &b);
+    printf("After: a = %d, b = %d\n", a, b);
+    return 0;
+}
+```
+This is Question 7 moved into a function. You will reuse `swap` in later questions.
+:::
+
+### 11. Area and Perimeter
+**Question:** Write a function `void rectangle(int w, int h, int *area, int *perimeter)` that stores the area and the perimeter in the two output parameters. Call it from `main` and print both results.
+
+**Expected Program Output** (Input: 5 3)**:**
+```text
+Enter width and height: 5 3
+Area: 15
+Perimeter: 16
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+void rectangle(int w, int h, int *area, int *perimeter) {
+    *area = w * h;
+    *perimeter = 2 * (w + h);
+}
+
+int main() {
+    int w, h, area, perimeter;
+    printf("Enter width and height: ");
+    scanf("%d %d", &w, &h);
+
+    rectangle(w, h, &area, &perimeter);
+    printf("Area: %d\n", area);
+    printf("Perimeter: %d\n", perimeter);
+    return 0;
+}
+```
+A function can return only one value. Pointer parameters let it hand back several results.
+:::
+
+### 12. Division With a Status
+**Question:** Write a function `int divide(int a, int b, int *quotient, int *remainder)`. If `b` is `0` it returns `0` and changes nothing. Otherwise it stores the quotient and the remainder and returns `1`. In `main`, print the results, or `Cannot divide by zero`.
+
+**Expected Program Output** (Input: 17 5)**:**
+```text
+Enter dividend and divisor: 17 5
+Quotient: 3
+Remainder: 2
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+int divide(int a, int b, int *quotient, int *remainder) {
+    if (b == 0) {
+        return 0;
+    }
+    *quotient = a / b;
+    *remainder = a % b;
+    return 1;
+}
+
+int main() {
+    int a, b, q, r;
+    printf("Enter dividend and divisor: ");
+    scanf("%d %d", &a, &b);
+
+    if (divide(a, b, &q, &r)) {
+        printf("Quotient: %d\n", q);
+        printf("Remainder: %d\n", r);
+    } else {
+        printf("Cannot divide by zero\n");
+    }
+    return 0;
+}
+```
+The return value reports success, and the pointers carry the results. With input `8 0` the program prints `Cannot divide by zero`.
+:::
+
+### 13. Reassigning a Pointer Inside a Function
+**Question:** Predict the output. The pointer parameter is a copy of the address.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+void setTo99(int *p) {
+    *p = 99;
+}
+
+void pointElsewhere(int *p) {
+    int other = 42;
+    p = &other;
+    *p = 0;
+}
+
+int main() {
+    int x = 5;
+    pointElsewhere(&x);
+    printf("%d\n", x);
+    setTo99(&x);
+    printf("%d\n", x);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+5
+99
+```
+In `pointElsewhere`, `p = &other` only changes the local copy of the pointer. `x` is never touched. In `setTo99`, `*p = 99` writes to the variable the pointer refers to, so `x` changes.
+:::
+
+### 14. Min and Max of Three (Optional)
+**Question:** Write a function `void minmax(int a, int b, int c, int *min, int *max)`. Read three integers and print the smallest and the largest.
+
+**Expected Program Output** (Input: 7 2 9)**:**
+```text
+Enter three integers: 7 2 9
+Min: 2
+Max: 9
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+void minmax(int a, int b, int c, int *min, int *max) {
+    *min = a;
+    *max = a;
+    if (b < *min) {
+        *min = b;
+    }
+    if (c < *min) {
+        *min = c;
+    }
+    if (b > *max) {
+        *max = b;
+    }
+    if (c > *max) {
+        *max = c;
+    }
+}
+
+int main() {
+    int a, b, c, min, max;
+    printf("Enter three integers: ");
+    scanf("%d %d %d", &a, &b, &c);
+
+    minmax(a, b, c, &min, &max);
+    printf("Min: %d\n", min);
+    printf("Max: %d\n", max);
+    return 0;
+}
+```
+Start both outputs with the first value, then compare against the others.
+:::
+
+## Part 3: Pointers and Arrays
+
+An array name acts like a pointer to its first element. `arr[i]` means the same as `*(arr + i)`. Adding `1` to an `int` pointer moves it to the next `int`, not to the next byte.
+
+### 15. Array Name as a Pointer
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int main() {
+    int arr[4] = {10, 20, 30, 40};
+    int *p = arr;
+
+    printf("%d\n", *p);
+    printf("%d\n", *(p + 1));
+    printf("%d\n", p[2]);
+    printf("%d\n", *(arr + 3));
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+10
+20
+30
+40
+```
+`*p` is the first element. `*(p + 1)` is the second. Square brackets work on pointers too, so `p[2]` is the third. `*(arr + 3)` is the fourth.
+:::
+
+### 16. Moving Through an Array
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int main() {
+    int arr[5] = {2, 4, 6, 8, 10};
+    int *p = arr;
+
+    p++;
+    printf("%d\n", *p);
+    p = p + 2;
+    printf("%d\n", *p);
+    p--;
+    printf("%d\n", *p);
+    printf("%d\n", p[1] + arr[0]);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+4
+8
+6
+10
+```
+After `p++` the pointer is at position 1, which holds `4`. Adding `2` moves it to position 3, which holds `8`. `p--` moves it to position 2, which holds `6`. Then `p[1]` is position 3 again (`8`), and `arr[0]` is `2`.
+:::
+
+### 17. Distance Between Pointers
+**Question:** Predict the output. Subtracting two pointers into the same array gives the number of elements between them.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int main() {
+    int arr[6] = {5, 10, 15, 20, 25, 30};
+    int *first = &arr[1];
+    int *last = &arr[4];
+
+    printf("%d\n", (int)(last - first));
+    printf("%d\n", *last - *first);
+    printf("%d\n", first < last);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+3
+15
+1
+```
+The pointers are at positions 1 and 4, so they are `3` elements apart. The values are `25` and `10`, and their difference is `15`. `first` comes before `last` in memory, so `first < last` is `1`.
+:::
+
+### 18. Read and Print With Pointer Notation
+**Question:** Read 5 integers into an array. Use pointer notation for reading and printing: `p + i` and `*(p + i)`, with no square brackets after the declaration.
+
+**Expected Program Output** (Input: 4 8 15 16 23)**:**
+```text
+Enter 5 integers: 4 8 15 16 23
+You entered: 4 8 15 16 23
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+int main() {
+    int arr[5];
+    int *p = arr;
+
+    printf("Enter 5 integers: ");
+    for (int i = 0; i < 5; i++) {
+        scanf("%d", p + i);
+    }
+
+    printf("You entered:");
+    for (int i = 0; i < 5; i++) {
+        printf(" %d", *(p + i));
+    }
+    printf("\n");
+    return 0;
+}
+```
+`p + i` is the address of element `i`, which is exactly what `scanf` needs.
+:::
+
+### 19. Sum With a Moving Pointer
+**Question:** Read 5 integers into an array. Compute the sum by moving a pointer from the first element to the end with `p++`. Do not use an index variable for the sum.
+
+**Expected Program Output** (Input: 3 7 1 9 5)**:**
+```text
+Enter 5 integers: 3 7 1 9 5
+Sum: 25
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+int main() {
+    int arr[5];
+    printf("Enter 5 integers: ");
+    for (int i = 0; i < 5; i++) {
+        scanf("%d", &arr[i]);
+    }
+
+    int sum = 0;
+    int *p = arr;
+    int *end = arr + 5;
+    while (p < end) {
+        sum += *p;
+        p++;
+    }
+
+    printf("Sum: %d\n", sum);
+    return 0;
+}
+```
+`end` points one position after the last element. It is fine to compare with it, but never dereference it.
+:::
+
+### 20. Print Backwards
+**Question:** Read 5 integers into an array and print them in reverse order. Start a pointer after the last element and move it backwards.
+
+**Expected Program Output** (Input: 1 2 3 4 5)**:**
+```text
+Enter 5 integers: 1 2 3 4 5
+Reversed: 5 4 3 2 1
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+int main() {
+    int arr[5];
+    printf("Enter 5 integers: ");
+    for (int i = 0; i < 5; i++) {
+        scanf("%d", &arr[i]);
+    }
+
+    int *p = arr + 5;
+    printf("Reversed:");
+    while (p > arr) {
+        p--;
+        printf(" %d", *p);
+    }
+    printf("\n");
+    return 0;
+}
+```
+Decrement first, then print. This way the pointer never moves before the start of the array.
+:::
+
+### 21. Changing Elements Through a Pointer
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int main() {
+    int arr[4] = {1, 2, 3, 4};
+    int *p = arr;
+
+    for (int i = 0; i < 4; i++) {
+        *p = *p * 2;
+        p++;
+    }
+
+    printf("%d %d %d %d\n", arr[0], arr[1], arr[2], arr[3]);
+    printf("%d\n", *(p - 1));
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+2 4 6 8
+8
+```
+Each pass doubles the element under the pointer and then moves on. After the loop, `p` is one position past the end, so `*(p - 1)` is the last element.
+:::
+
+### 22. Pointer Increment Tricks (Optional)
+**Question:** Predict the output. `*p++` uses the value and then moves the pointer. `(*p)++` changes the value the pointer points to. `*++p` moves the pointer first and then reads.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int main() {
+    int arr[4] = {10, 20, 30, 40};
+    int *p = arr;
+
+    printf("%d\n", *p++);
+    printf("%d\n", *p);
+    printf("%d\n", (*p)++);
+    printf("%d\n", *p);
+    printf("%d\n", *++p);
+    printf("%d %d %d %d\n", arr[0], arr[1], arr[2], arr[3]);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+10
+20
+20
+21
+30
+10 21 30 40
+```
+`*p++` prints `10` and then `p` moves to `20`. `(*p)++` prints `20` and then raises that element to `21`. `*++p` moves to `30` and prints it. Only `arr[1]` was changed.
+:::
+
+## Part 4: Arrays and Functions
+
+When an array is passed to a function, the function receives a pointer to its first element, not a copy. Changes made through that pointer change the original array. The function cannot know the length of the array, so the length is passed as a second parameter.
+
+### 23. Sum Function
+**Question:** Write a function `int sumArray(const int *arr, int n)` that returns the sum of the elements. Read 5 integers in `main` and print the sum. The word `const` promises that the function will not change the array.
+
+**Expected Program Output** (Input: 2 4 6 8 10)**:**
+```text
+Enter 5 integers: 2 4 6 8 10
+Sum: 30
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+int sumArray(const int *arr, int n) {
+    int total = 0;
+    for (int i = 0; i < n; i++) {
+        total += arr[i];
+    }
+    return total;
+}
+
+int main() {
+    int arr[5];
+    printf("Enter 5 integers: ");
+    for (int i = 0; i < 5; i++) {
+        scanf("%d", &arr[i]);
+    }
+
+    printf("Sum: %d\n", sumArray(arr, 5));
+    return 0;
+}
+```
+:::
+
+### 24. Double Every Element
+**Question:** Write a function `void doubleAll(int *arr, int n)` that doubles every element of the array. Also write `void printArray(const int *arr, int n)` that prints each element after a space, followed by a new line. Print the array before and after the call.
+
+**Expected Program Output** (Input: 1 2 3 4 5)**:**
+```text
+Enter 5 integers: 1 2 3 4 5
+Before: 1 2 3 4 5
+After: 2 4 6 8 10
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+void printArray(const int *arr, int n) {
+    for (int i = 0; i < n; i++) {
+        printf(" %d", arr[i]);
+    }
+    printf("\n");
+}
+
+void doubleAll(int *arr, int n) {
+    for (int i = 0; i < n; i++) {
+        arr[i] = arr[i] * 2;
+    }
+}
+
+int main() {
+    int arr[5];
+    printf("Enter 5 integers: ");
+    for (int i = 0; i < 5; i++) {
+        scanf("%d", &arr[i]);
+    }
+
+    printf("Before:");
+    printArray(arr, 5);
+    doubleAll(arr, 5);
+    printf("After:");
+    printArray(arr, 5);
+    return 0;
+}
+```
+`doubleAll` changes the original array, because it works through the pointer. Keep `printArray`: it is useful in later questions.
+:::
+
+### 25. Size of an Array and Partial Arrays
+**Question:** Predict the output. The expression `sizeof(arr) / sizeof(arr[0])` gives the number of elements, but only where `arr` is a real array.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int sum(const int *arr, int n) {
+    int total = 0;
+    for (int i = 0; i < n; i++) {
+        total += arr[i];
+    }
+    return total;
+}
+
+int main() {
+    int arr[] = {3, 6, 9, 12, 15, 18};
+    int n = sizeof(arr) / sizeof(arr[0]);
+
+    printf("%d\n", n);
+    printf("%d\n", sum(arr, n));
+    printf("%d\n", sum(arr, 3));
+    printf("%d\n", sum(arr + 3, 3));
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+6
+63
+18
+45
+```
+The array has `6` elements and their sum is `63`. `sum(arr, 3)` adds only the first three: `3 + 6 + 9`. `arr + 3` is a pointer to the fourth element, so `sum(arr + 3, 3)` adds `12 + 15 + 18`. Inside a function the array is only a pointer, so `sizeof` would no longer give the length there.
+:::
+
+### 26. Largest Value and Its Position
+**Question:** Write a function `int findMax(const int *arr, int n, int *index)` that returns the largest value and stores the position of its first occurrence in `*index`. Read 5 integers and print both.
+
+**Expected Program Output** (Input: 12 45 7 30 9)**:**
+```text
+Enter 5 integers: 12 45 7 30 9
+Largest: 45
+Position: 1
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+int findMax(const int *arr, int n, int *index) {
+    int max = arr[0];
+    *index = 0;
+    for (int i = 1; i < n; i++) {
+        if (arr[i] > max) {
+            max = arr[i];
+            *index = i;
+        }
+    }
+    return max;
+}
+
+int main() {
+    int arr[5], index;
+    printf("Enter 5 integers: ");
+    for (int i = 0; i < 5; i++) {
+        scanf("%d", &arr[i]);
+    }
+
+    int max = findMax(arr, 5, &index);
+    printf("Largest: %d\n", max);
+    printf("Position: %d\n", index);
+    return 0;
+}
+```
+The function returns one result and hands back the second through a pointer. Positions are counted from `0`.
+:::
+
+### 27. Reverse in Place
+**Question:** Write a function `void reverse(int *arr, int n)` that reverses the array in place. Use one pointer at the start and one at the end, and move them towards each other. Do not use a second array.
+
+**Expected Program Output** (Input: 1 2 3 4 5 6)**:**
+```text
+Enter 6 integers: 1 2 3 4 5 6
+Reversed: 6 5 4 3 2 1
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+void printArray(const int *arr, int n) {
+    for (int i = 0; i < n; i++) {
+        printf(" %d", arr[i]);
+    }
+    printf("\n");
+}
+
+void reverse(int *arr, int n) {
+    int *left = arr;
+    int *right = arr + n - 1;
+
+    while (left < right) {
+        int temp = *left;
+        *left = *right;
+        *right = temp;
+        left++;
+        right--;
+    }
+}
+
+int main() {
+    int arr[6];
+    printf("Enter 6 integers: ");
+    for (int i = 0; i < 6; i++) {
+        scanf("%d", &arr[i]);
+    }
+
+    reverse(arr, 6);
+    printf("Reversed:");
+    printArray(arr, 6);
+    return 0;
+}
+```
+The loop stops when the pointers meet or cross. For an odd length, the middle element stays where it is.
+:::
+
+### 28. Count Positive, Negative, and Zero
+**Question:** Write a function `void countSigns(const int *arr, int n, int *pos, int *neg, int *zero)` that counts how many elements are positive, negative, and zero. Read 6 integers and print the three counts.
+
+**Expected Program Output** (Input: 5 -3 0 8 -1 -7)**:**
+```text
+Enter 6 integers: 5 -3 0 8 -1 -7
+Positive: 2
+Negative: 3
+Zero: 1
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+void countSigns(const int *arr, int n, int *pos, int *neg, int *zero) {
+    *pos = 0;
+    *neg = 0;
+    *zero = 0;
+    for (int i = 0; i < n; i++) {
+        if (arr[i] > 0) {
+            (*pos)++;
+        } else if (arr[i] < 0) {
+            (*neg)++;
+        } else {
+            (*zero)++;
+        }
+    }
+}
+
+int main() {
+    int arr[6], pos, neg, zero;
+    printf("Enter 6 integers: ");
+    for (int i = 0; i < 6; i++) {
+        scanf("%d", &arr[i]);
+    }
+
+    countSigns(arr, 6, &pos, &neg, &zero);
+    printf("Positive: %d\n", pos);
+    printf("Negative: %d\n", neg);
+    printf("Zero: %d\n", zero);
+    return 0;
+}
+```
+Write `(*pos)++` with parentheses. Without them, `*pos++` moves the pointer instead of increasing the value, as in Question 22.
+:::
+
+### 29. Search That Returns a Pointer
+**Question:** Write a function `int *findValue(int *arr, int n, int target)` that returns a pointer to the first element equal to `target`, or `NULL` if there is none. Read 5 integers and a target. Print the position of the element, or `Not found`.
+
+**Expected Program Output** (Input: 4 8 15 16 23, 23)**:**
+```text
+Enter 5 integers: 4 8 15 16 23
+Enter a value to find: 23
+Found 23 at position 4
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+int *findValue(int *arr, int n, int target) {
+    for (int i = 0; i < n; i++) {
+        if (arr[i] == target) {
+            return arr + i;
+        }
+    }
+    return NULL;
+}
+
+int main() {
+    int arr[5], target;
+    printf("Enter 5 integers: ");
+    for (int i = 0; i < 5; i++) {
+        scanf("%d", &arr[i]);
+    }
+    printf("Enter a value to find: ");
+    scanf("%d", &target);
+
+    int *result = findValue(arr, 5, target);
+    if (result != NULL) {
+        printf("Found %d at position %d\n", *result, (int)(result - arr));
+    } else {
+        printf("Not found\n");
+    }
+    return 0;
+}
+```
+The position is the distance between the result and the start of the array. With target `5` the program prints `Not found`.
+:::
+
+## Part 5: Strings and Character Pointers
+
+A string in C is an array of `char` that ends with the null character `'\0'`. A `char *` can walk through the string until it reaches that character. `%s` prints from the pointer's position up to the `'\0'`.
+
+### 30. Strings Through Pointers
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int main() {
+    char word[] = "Hello";
+    char *p = word;
+
+    printf("%c\n", *p);
+    printf("%c\n", p[4]);
+    printf("%s\n", p + 2);
+    p++;
+    printf("%s\n", p);
+    printf("%c\n", *(p + 3));
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+H
+o
+llo
+ello
+o
+```
+`p + 2` points to the third letter, so `%s` prints `llo`. After `p++` the pointer is at position 1, so `%s` prints `ello`. Then `*(p + 3)` is position 4, which is `'o'`.
+:::
+
+### 31. Walking to the Null Character
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int main() {
+    char text[] = "banana";
+    char *p = text;
+    int count = 0;
+
+    while (*p != '\0') {
+        if (*p == 'a') {
+            count++;
+        }
+        p++;
+    }
+
+    printf("%d\n", count);
+    printf("%d\n", (int)(p - text));
+    printf("%d\n", *p);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+3
+6
+0
+```
+There are three letters `a` in `banana`. The loop ends when `p` reaches the `'\0'`, which is `6` positions from the start. The value of `'\0'` is `0`.
+:::
+
+### 32. String Length
+**Question:** Write a function `int myStrlen(const char *s)` that returns the length of a string without using `strlen`. Read one word and print its length.
+
+**Expected Program Output** (Input: Pointer)**:**
+```text
+Enter a word: Pointer
+Length: 7
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+int myStrlen(const char *s) {
+    const char *p = s;
+    while (*p != '\0') {
+        p++;
+    }
+    return (int)(p - s);
+}
+
+int main() {
+    char word[50];
+    printf("Enter a word: ");
+    scanf("%49s", word);
+
+    printf("Length: %d\n", myStrlen(word));
+    return 0;
+}
+```
+The length is the distance from the start to the `'\0'`.
+:::
+
+### 33. Count Vowels
+**Question:** Write a function `int countVowels(const char *s)` that counts the letters `a`, `e`, `i`, `o`, `u` in lowercase or uppercase. Walk through the string with the pointer. Read one word and print the count.
+
+**Expected Program Output** (Input: Education)**:**
+```text
+Enter a word: Education
+Vowels: 5
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <ctype.h>
+
+int countVowels(const char *s) {
+    int count = 0;
+    while (*s != '\0') {
+        switch (tolower(*s)) {
+            case 'a':
+            case 'e':
+            case 'i':
+            case 'o':
+            case 'u':
+                count++;
+                break;
+        }
+        s++;
+    }
+    return count;
+}
+
+int main() {
+    char word[50];
+    printf("Enter a word: ");
+    scanf("%49s", word);
+
+    printf("Vowels: %d\n", countVowels(word));
+    return 0;
+}
+```
+`s` is a copy of the pointer, so moving it does not affect the caller. `tolower` lets one set of cases handle both letter cases.
+:::
+
+### 34. To Uppercase in Place
+**Question:** Write a function `void toUpperCase(char *s)` that changes every letter of the string to uppercase, in place. Read one word and print the result.
+
+**Expected Program Output** (Input: pointers)**:**
+```text
+Enter a word: pointers
+Uppercase: POINTERS
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <ctype.h>
+
+void toUpperCase(char *s) {
+    while (*s != '\0') {
+        *s = toupper(*s);
+        s++;
+    }
+}
+
+int main() {
+    char word[50];
+    printf("Enter a word: ");
+    scanf("%49s", word);
+
+    toUpperCase(word);
+    printf("Uppercase: %s\n", word);
+    return 0;
+}
+```
+The function writes through `s`, so the original array is modified.
+:::
+
+### 35. Reverse a String in Place
+**Question:** Write a function `void reverseString(char *s)` that reverses a string in place. Use one pointer at the start and one at the last character. Read one word and print the reversed word.
+
+**Expected Program Output** (Input: stressed)**:**
+```text
+Enter a word: stressed
+Reversed: desserts
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+void reverseString(char *s) {
+    char *left = s;
+    char *right = s;
+
+    while (*right != '\0') {
+        right++;
+    }
+    if (right == s) {
+        return;
+    }
+    right--;
+
+    while (left < right) {
+        char temp = *left;
+        *left = *right;
+        *right = temp;
+        left++;
+        right--;
+    }
+}
+
+int main() {
+    char word[50];
+    printf("Enter a word: ");
+    scanf("%49s", word);
+
+    reverseString(word);
+    printf("Reversed: %s\n", word);
+    return 0;
+}
+```
+First find the `'\0'`, then step back to the last letter. This is Question 27 again, applied to characters.
+:::
+
+### 36. Palindrome Check (Optional)
+**Question:** Write a function `int isPalindrome(const char *s)` that returns `1` if the string reads the same forwards and backwards, otherwise `0`. Read one word and print `Palindrome` or `Not a palindrome`.
+
+**Expected Program Output** (Input: level)**:**
+```text
+Enter a word: level
+Palindrome
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+int isPalindrome(const char *s) {
+    const char *left = s;
+    const char *right = s;
+
+    while (*right != '\0') {
+        right++;
+    }
+    if (right == s) {
+        return 1;
+    }
+    right--;
+
+    while (left < right) {
+        if (*left != *right) {
+            return 0;
+        }
+        left++;
+        right--;
+    }
+    return 1;
+}
+
+int main() {
+    char word[50];
+    printf("Enter a word: ");
+    scanf("%49s", word);
+
+    if (isPalindrome(word)) {
+        printf("Palindrome\n");
+    } else {
+        printf("Not a palindrome\n");
+    }
+    return 0;
+}
+```
+Compare the outer letters and move inwards. One mismatch is enough to return `0`. With input `hello` the program prints `Not a palindrome`.
+:::
+
+### 37. First Occurrence of a Letter
+**Question:** Write a function `char *findChar(char *s, char c)` that returns a pointer to the first occurrence of `c` in the string, or `NULL` if it does not occur. Read a word and a letter. Print the rest of the word starting at that letter, or `Letter not found`.
+
+**Expected Program Output:**<br>
+Input: pointers, n
+```text
+Enter a word: pointers
+Enter a letter: n
+From n: nters
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+char *findChar(char *s, char c) {
+    while (*s != '\0') {
+        if (*s == c) {
+            return s;
+        }
+        s++;
+    }
+    return NULL;
+}
+
+int main() {
+    char word[50];
+    char letter;
+
+    printf("Enter a word: ");
+    scanf("%49s", word);
+    printf("Enter a letter: ");
+    scanf(" %c", &letter);
+
+    char *found = findChar(word, letter);
+    if (found != NULL) {
+        printf("From %c: %s\n", letter, found);
+    } else {
+        printf("Letter not found\n");
+    }
+    return 0;
+}
+```
+The returned pointer points inside the original word, so `%s` prints from there to the end. The space in `" %c"` skips the new line left by the previous input. With letter `z` the program prints `Letter not found`.
+:::
+
+## Part 6: NULL and Pointers to Pointers
+
+A pointer that points to nothing holds `NULL`. Never dereference it. A pointer to a pointer (`int **`) stores the address of another pointer. This lets a function change which variable a pointer refers to.
+
+### 38. Checking for NULL
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int main() {
+    int x = 8;
+    int *p = NULL;
+    int *q = &x;
+
+    if (p == NULL) {
+        printf("p is NULL\n");
+    }
+    if (!q) {
+        printf("q is NULL\n");
+    } else {
+        printf("q points to %d\n", *q);
+    }
+    printf("%d\n", p == q);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+p is NULL
+q points to 8
+0
+```
+`p` is `NULL`, so the first message prints. A valid pointer is never zero, so `!q` is false and the `else` branch runs. The two pointers hold different addresses, so `p == q` is `0`.
+:::
+
+### 39. Pointer to Pointer
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int main() {
+    int x = 7;
+    int *p = &x;
+    int **pp = &p;
+
+    **pp = 9;
+    printf("%d %d %d\n", x, *p, **pp);
+
+    int y = 20;
+    *pp = &y;
+    printf("%d %d\n", *p, x);
+    printf("%d\n", *p == **pp);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+9 9 9
+20 9
+1
+```
+`**pp` is `x`, so `**pp = 9` changes `x`. `*pp` is the pointer `p`, so `*pp = &y` makes `p` point to `y`. Now `*p` is `20`, while `x` keeps its value `9`.
+:::
+
+### 40. Pick the Larger (Optional)
+**Question:** Write a function `void pickLarger(int *a, int *b, int **result)` that makes `*result` point to the variable with the larger value. In `main`, print the larger value through the result pointer, then add `1` to the larger variable through the same pointer and print both variables.
+
+**Expected Program Output** (Input: 12 30)**:**
+```text
+Enter two integers: 12 30
+Larger value: 30
+After adding 1: a = 12, b = 31
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+void pickLarger(int *a, int *b, int **result) {
+    if (*a >= *b) {
+        *result = a;
+    } else {
+        *result = b;
+    }
+}
+
+int main() {
+    int a, b;
+    int *best;
+
+    printf("Enter two integers: ");
+    scanf("%d %d", &a, &b);
+
+    pickLarger(&a, &b, &best);
+    printf("Larger value: %d\n", *best);
+    (*best)++;
+    printf("After adding 1: a = %d, b = %d\n", a, b);
+    return 0;
+}
+```
+The function must change the pointer `best` itself, so it receives the address of `best`. Pointers to pointers follow the same rule as Question 9, one level up.
+:::
+
+## Part 7: Dynamic Memory
+
+`malloc` reserves memory at run time and returns a pointer to it, or `NULL` if it fails. The memory is used like an array and must be released with `free` when it is no longer needed. Include `<stdlib.h>`.
+
+### 41. Dynamic Array Access
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    int *p = malloc(3 * sizeof(int));
+    if (p == NULL) {
+        return 1;
+    }
+
+    p[0] = 4;
+    p[1] = 6;
+    *(p + 2) = p[0] + p[1];
+
+    printf("%d %d %d\n", p[0], p[1], p[2]);
+    printf("%d\n", *(p + 2) * 2);
+
+    free(p);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+4 6 10
+20
+```
+`malloc(3 * sizeof(int))` gives room for three integers. The pointer works exactly like an array name, with both `p[2]` and `*(p + 2)`. The third element is `4 + 6 = 10`.
+:::
+
+### 42. Squares in a Dynamic Array
+**Question:** Read a count `n`. If `n` is not positive, print `Invalid count`. Otherwise allocate an array of `n` integers with `malloc`, fill it with the squares `1, 4, 9, ...`, print them, and free the memory. If `malloc` fails, print `Memory allocation failed`.
+
+**Expected Program Output** (Input: 5)**:**
+```text
+How many numbers? 5
+Squares: 1 4 9 16 25
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    int n;
+    printf("How many numbers? ");
+    scanf("%d", &n);
+
+    if (n <= 0) {
+        printf("Invalid count\n");
+        return 0;
+    }
+
+    int *squares = malloc(n * sizeof(int));
+    if (squares == NULL) {
+        printf("Memory allocation failed\n");
+        return 1;
+    }
+
+    for (int i = 0; i < n; i++) {
+        squares[i] = (i + 1) * (i + 1);
+    }
+
+    printf("Squares:");
+    for (int i = 0; i < n; i++) {
+        printf(" %d", squares[i]);
+    }
+    printf("\n");
+
+    free(squares);
+    return 0;
+}
+```
+Always check the result of `malloc`, and always call `free` once for every successful `malloc`.
+:::
+
+### 43. Average of n Numbers
+**Question:** Read a count `n`, then `n` integers into a dynamically allocated array. Print the average with two decimal places. Check for an invalid count and for allocation failure as in Question 42.
+
+**Expected Program Output:**<br>
+Input: 4, 10 20 30 45
+```text
+How many numbers? 4
+Enter 4 numbers: 10 20 30 45
+Average: 26.25
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    int n;
+    printf("How many numbers? ");
+    scanf("%d", &n);
+
+    if (n <= 0) {
+        printf("Invalid count\n");
+        return 0;
+    }
+
+    int *numbers = malloc(n * sizeof(int));
+    if (numbers == NULL) {
+        printf("Memory allocation failed\n");
+        return 1;
+    }
+
+    printf("Enter %d numbers: ", n);
+    int sum = 0;
+    for (int i = 0; i < n; i++) {
+        scanf("%d", numbers + i);
+        sum += numbers[i];
+    }
+
+    printf("Average: %.2f\n", (double)sum / n);
+    free(numbers);
+    return 0;
+}
+```
+Cast `sum` to `double` before dividing. Otherwise the division would be an integer division.
+:::
+
+## Part 8: Mixed Practice
+
+These questions combine pointers, arrays, functions, strings, and dynamic memory.
+
+### 44. Array Statistics
+**Question:** Write a function `void stats(const int *arr, int n, int *sum, int *min, int *max)` that computes the sum, the smallest value, and the largest value in one pass. Read 6 integers and print the three results, then the average with two decimal places.
+
+**Expected Program Output** (Input: 14 3 27 8 19 5)**:**
+```text
+Enter 6 integers: 14 3 27 8 19 5
+Sum: 76
+Min: 3
+Max: 27
+Average: 12.67
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+void stats(const int *arr, int n, int *sum, int *min, int *max) {
+    *sum = arr[0];
+    *min = arr[0];
+    *max = arr[0];
+    for (int i = 1; i < n; i++) {
+        *sum += arr[i];
+        if (arr[i] < *min) {
+            *min = arr[i];
+        }
+        if (arr[i] > *max) {
+            *max = arr[i];
+        }
+    }
+}
+
+int main() {
+    int arr[6], sum, min, max;
+    printf("Enter 6 integers: ");
+    for (int i = 0; i < 6; i++) {
+        scanf("%d", &arr[i]);
+    }
+
+    stats(arr, 6, &sum, &min, &max);
+    printf("Sum: %d\n", sum);
+    printf("Min: %d\n", min);
+    printf("Max: %d\n", max);
+    printf("Average: %.2f\n", (double)sum / 6);
+    return 0;
+}
+```
+Three results from one function, all through pointers. The average is computed in `main` from the sum.
+:::
+
+### 45. Bubble Sort With Pointers
+**Question:** Write `void swap(int *a, int *b)` and `void bubbleSort(int *arr, int n)`. The sort must call `swap` to exchange neighbouring elements. Read 7 integers and print them in ascending order.
+
+**Expected Program Output** (Input: 29 4 17 8 12 1 15)**:**
+```text
+Enter 7 integers: 29 4 17 8 12 1 15
+Sorted: 1 4 8 12 15 17 29
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+void swap(int *a, int *b) {
+    int temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+void bubbleSort(int *arr, int n) {
+    for (int pass = 0; pass < n - 1; pass++) {
+        for (int i = 0; i < n - 1 - pass; i++) {
+            if (arr[i] > arr[i + 1]) {
+                swap(&arr[i], &arr[i + 1]);
+            }
+        }
+    }
+}
+
+int main() {
+    int arr[7];
+    printf("Enter 7 integers: ");
+    for (int i = 0; i < 7; i++) {
+        scanf("%d", &arr[i]);
+    }
+
+    bubbleSort(arr, 7);
+    printf("Sorted:");
+    for (int i = 0; i < 7; i++) {
+        printf(" %d", arr[i]);
+    }
+    printf("\n");
+    return 0;
+}
+```
+`&arr[i]` is the address of an element, the same as `arr + i`. Each pass moves the largest remaining value to the end.
+:::
+
+### 46. Final Challenge: Sort and Search
+**Question:** Read a count `n`, then `n` integers into a dynamically allocated array. Sort the array in ascending order and print it. Then read a value and search for it with a function that returns a pointer to the element, or `NULL`. Print `Found` with the position, or `Not found`. Free the memory at the end. Reuse `swap`, `bubbleSort`, and `findValue` from earlier questions.
+
+**Expected Program Output:**<br>
+Input: 6, 9 2 14 7 2 11, 7
+```text
+How many numbers? 6
+Enter 6 numbers: 9 2 14 7 2 11
+Sorted: 2 2 7 9 11 14
+Enter a value to find: 7
+Found 7 at position 2
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+void swap(int *a, int *b) {
+    int temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+void bubbleSort(int *arr, int n) {
+    for (int pass = 0; pass < n - 1; pass++) {
+        for (int i = 0; i < n - 1 - pass; i++) {
+            if (arr[i] > arr[i + 1]) {
+                swap(&arr[i], &arr[i + 1]);
+            }
+        }
+    }
+}
+
+int *findValue(int *arr, int n, int target) {
+    for (int i = 0; i < n; i++) {
+        if (arr[i] == target) {
+            return arr + i;
+        }
+    }
+    return NULL;
+}
+
+int main() {
+    int n, target;
+    printf("How many numbers? ");
+    scanf("%d", &n);
+
+    if (n <= 0) {
+        printf("Invalid count\n");
+        return 0;
+    }
+
+    int *numbers = malloc(n * sizeof(int));
+    if (numbers == NULL) {
+        printf("Memory allocation failed\n");
+        return 1;
+    }
+
+    printf("Enter %d numbers: ", n);
+    for (int i = 0; i < n; i++) {
+        scanf("%d", numbers + i);
+    }
+
+    bubbleSort(numbers, n);
+    printf("Sorted:");
+    for (int i = 0; i < n; i++) {
+        printf(" %d", numbers[i]);
+    }
+    printf("\n");
+
+    printf("Enter a value to find: ");
+    scanf("%d", &target);
+
+    int *result = findValue(numbers, n, target);
+    if (result != NULL) {
+        printf("Found %d at position %d\n", *result, (int)(result - numbers));
+    } else {
+        printf("Not found\n");
+    }
+
+    free(numbers);
+    return 0;
+}
+```
+This question uses almost every idea of the notebook: pointer parameters, array arithmetic, a function returning a pointer, `NULL`, and `malloc` with `free`. The search returns the first match, so a repeated value is reported at its first position. With input value `5` the program prints `Not found`.
+:::
