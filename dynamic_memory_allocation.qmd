@@ -1,0 +1,1550 @@
+---
+title: "C Dynamic Memory Allocation"
+---
+
+## Description
+
+This notebook practises dynamic memory allocation in C, starting with very small programs and gradually combining the techniques from the lecture and example code.
+
+## How to use the pack
+
+Work through the exercises in order. Try each question before opening **Show answer**. Repeating the small exercises is intentional: practise each step until it feels familiar.
+
+
+## Part 1 — First Steps with `malloc()`
+
+Use `malloc()` to request memory while the program is running. Include `stdlib.h`. The memory size is usually written using `sizeof(type)`.
+
+### 1. Allocate Memory for One Integer
+**Question:** Write a program that allocates memory for one integer using `malloc()`. Print `Memory allocated` if the allocation succeeds. Free the memory before the program ends.
+
+**Expected Program Output:**
+```text
+Memory allocated
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *ptr = (int*) malloc(sizeof(int));
+
+    if (ptr != NULL) {
+        printf("Memory allocated\n");
+    }
+
+    free(ptr);
+    return 0;
+}
+```
+:::
+
+### 2. Allocate Memory for One Integer (Check the Result)
+**Question:** Write a program that allocates memory for one integer. If `malloc()` returns `NULL`, print `Allocation failed`. Otherwise, print `Allocation successful`. Free the memory.
+
+**Expected Program Output:**
+```text
+Allocation successful
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *ptr = (int*) malloc(sizeof(int));
+
+    if (ptr == NULL) {
+        printf("Allocation failed\n");
+    } else {
+        printf("Allocation successful\n");
+    }
+
+    free(ptr);
+    return 0;
+}
+```
+:::
+
+### 3. Store a Value in Allocated Memory
+**Question:** Write a program that allocates memory for one integer, stores `25` in it, and prints the value. Free the memory.
+
+**Expected Program Output:**
+```text
+25
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *ptr = (int*) malloc(sizeof(int));
+
+    if (ptr == NULL) return 1;
+
+    *ptr = 25;
+    printf("%d\n", *ptr);
+
+    free(ptr);
+    return 0;
+}
+```
+:::
+
+### 4. Read a Value into Allocated Memory
+**Question:** Write a program that allocates memory for one integer, reads an integer from the user, and prints it. Free the memory.
+
+**Expected Program Output:**
+```text
+Enter an integer: 42
+You entered: 42
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *ptr = (int*) malloc(sizeof(int));
+
+    if (ptr == NULL) return 1;
+
+    printf("Enter an integer: ");
+    scanf("%d", ptr);
+    printf("You entered: %d\n", *ptr);
+
+    free(ptr);
+    return 0;
+}
+```
+:::
+
+### 5. Reading One Allocated Integer
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *ptr = (int*) malloc(sizeof(int));
+    *ptr = 7;
+    printf("%d\n", *ptr);
+    free(ptr);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+7
+```
+:::
+
+### 6. Changing the Stored Value
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *ptr = (int*) malloc(sizeof(int));
+    *ptr = 4;
+    *ptr = 9;
+    printf("%d\n", *ptr);
+    free(ptr);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+9
+```
+:::
+
+### 7. Allocate Memory for Two Integers
+**Question:** Write a program that allocates memory for two integers, stores `10` and `20`, prints both values, and frees the memory.
+
+**Expected Program Output:**
+```text
+10 20
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *ptr = (int*) malloc(2 * sizeof(int));
+
+    if (ptr == NULL) return 1;
+
+    ptr[0] = 10;
+    ptr[1] = 20;
+    printf("%d %d\n", ptr[0], ptr[1]);
+
+    free(ptr);
+    return 0;
+}
+```
+:::
+
+### 8. Two Allocated Integers
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *ptr = (int*) malloc(2 * sizeof(int));
+    ptr[0] = 3;
+    ptr[1] = 8;
+    printf("%d\n", ptr[0] + ptr[1]);
+    free(ptr);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+11
+```
+:::
+
+## Part 2 — Dynamic Arrays with `malloc()`
+
+The same idea works for arrays. Allocate `number_of_elements * sizeof(type)` bytes, then use the pointer with array indexes such as `ptr[0]` and `ptr[1]`.
+
+### 9. Create and Print an Array of 3 Integers
+**Question:** Write a program that dynamically allocates an array for 3 integers, stores these values: `2, 4, 6`, prints all values using a loop, and frees the array.
+
+**Expected Program Output:**
+```text
+2 4 6
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n = 3;
+    int *arr = (int*) malloc(n * sizeof(int));
+
+    if (arr == NULL) return 1;
+
+    int values[] = {2, 4, 6};
+    for (int i = 0; i < n; i++) {
+        arr[i] = values[i];
+    }
+
+    for (int i = 0; i < n; i++) {
+        printf("%d ", arr[i]);
+    }
+    printf("\n");
+
+    free(arr);
+    return 0;
+}
+```
+:::
+
+### 10. Create and Print an Array of 4 Integers
+**Question:** Write a program that dynamically allocates an array for 4 integers, stores these values: `1, 3, 5, 7`, prints all values using a loop, and frees the array.
+
+**Expected Program Output:**
+```text
+1 3 5 7
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n = 4;
+    int *arr = (int*) malloc(n * sizeof(int));
+
+    if (arr == NULL) return 1;
+
+    int values[] = {1, 3, 5, 7};
+    for (int i = 0; i < n; i++) {
+        arr[i] = values[i];
+    }
+
+    for (int i = 0; i < n; i++) {
+        printf("%d ", arr[i]);
+    }
+    printf("\n");
+
+    free(arr);
+    return 0;
+}
+```
+:::
+
+### 11. Create and Print an Array of 5 Integers
+**Question:** Write a program that dynamically allocates an array for 5 integers, stores these values: `10, 20, 30, 40, 50`, prints all values using a loop, and frees the array.
+
+**Expected Program Output:**
+```text
+10 20 30 40 50
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n = 5;
+    int *arr = (int*) malloc(n * sizeof(int));
+
+    if (arr == NULL) return 1;
+
+    int values[] = {10, 20, 30, 40, 50};
+    for (int i = 0; i < n; i++) {
+        arr[i] = values[i];
+    }
+
+    for (int i = 0; i < n; i++) {
+        printf("%d ", arr[i]);
+    }
+    printf("\n");
+
+    free(arr);
+    return 0;
+}
+```
+:::
+
+### 12. Create and Print an Array of 3 Integers
+**Question:** Write a program that dynamically allocates an array for 3 integers, stores these values: `5, 10, 15`, prints all values using a loop, and frees the array.
+
+**Expected Program Output:**
+```text
+5 10 15
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n = 3;
+    int *arr = (int*) malloc(n * sizeof(int));
+
+    if (arr == NULL) return 1;
+
+    int values[] = {5, 10, 15};
+    for (int i = 0; i < n; i++) {
+        arr[i] = values[i];
+    }
+
+    for (int i = 0; i < n; i++) {
+        printf("%d ", arr[i]);
+    }
+    printf("\n");
+
+    free(arr);
+    return 0;
+}
+```
+:::
+
+### 13. Fill an Array with a Loop
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n = 4;
+    int *a = (int*) malloc(n * sizeof(int));
+    for (int i = 0; i < n; i++) a[i] = i + 1;
+    for (int i = 0; i < n; i++) printf("%d ", a[i]);
+    printf("\n");
+    free(a);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+1 2 3 4
+```
+:::
+
+### 14. Store Even Numbers
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n = 5;
+    int *a = (int*) malloc(n * sizeof(int));
+    for (int i = 0; i < n; i++) a[i] = (i + 1) * 2;
+    for (int i = 0; i < n; i++) printf("%d ", a[i]);
+    printf("\n");
+    free(a);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+2 4 6 8 10
+```
+:::
+
+### 15. Store Square Numbers
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n = 4;
+    int *a = (int*) malloc(n * sizeof(int));
+    for (int i = 0; i < n; i++) a[i] = i * i;
+    for (int i = 0; i < n; i++) printf("%d ", a[i]);
+    printf("\n");
+    free(a);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+0 1 4 9
+```
+:::
+
+### 16. Calculate the Sum
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n = 3;
+    int *a = (int*) malloc(n * sizeof(int));
+    a[0] = 4; a[1] = 6; a[2] = 8;
+    int sum = 0;
+    for (int i = 0; i < n; i++) sum += a[i];
+    printf("%d\n", sum);
+    free(a);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+18
+```
+:::
+
+### 17. Find the Largest Value
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n = 4;
+    int *a = (int*) malloc(n * sizeof(int));
+    a[0] = 9; a[1] = 2; a[2] = 7; a[3] = 4;
+    int largest = a[0];
+    for (int i = 1; i < n; i++)
+        if (a[i] > largest) largest = a[i];
+    printf("%d\n", largest);
+    free(a);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+9
+```
+:::
+
+### 18. Read and Print a Dynamic Array
+**Question:** Read the number of elements, allocate an integer array of that size, read the values, and print them. Free the array.
+
+**Expected Program Output:**
+```text
+How many numbers? 3
+Number: 4
+Number: 8
+Number: 2
+4 8 2
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n;
+    printf("How many numbers? ");
+    scanf("%d", &n);
+
+    int *arr = (int*) malloc(n * sizeof(int));
+    if (arr == NULL) return 1;
+
+    for (int i = 0; i < n; i++) {
+        printf("Number: ");
+        scanf("%d", &arr[i]);
+    }
+
+    for (int i = 0; i < n; i++) printf("%d ", arr[i]);
+    printf("\n");
+
+    free(arr);
+    return 0;
+}
+```
+:::
+
+### 19. Calculate the Average of a Dynamic Array
+**Question:** Read `n`, allocate an array for `n` integers, read the values, calculate and print their average as a floating-point number. Free the array.
+
+**Expected Program Output:**
+```text
+4
+2 4 6 8
+Average: 5.00
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n, sum = 0;
+    scanf("%d", &n);
+
+    int *arr = (int*) malloc(n * sizeof(int));
+    if (arr == NULL) return 1;
+
+    for (int i = 0; i < n; i++) {
+        scanf("%d", &arr[i]);
+        sum += arr[i];
+    }
+
+    printf("Average: %.2f\n", (double)sum / n);
+    free(arr);
+    return 0;
+}
+```
+:::
+
+## Part 3 — `calloc()`
+
+`calloc()` allocates space for several elements and initializes the elements to zero. Its arguments are the number of elements and the size of each element.
+
+### 20. Allocate with `calloc()`
+**Question:** Write a program that uses `calloc()` to allocate space for three integers. Print all three elements, then free the memory.
+
+**Expected Program Output:**
+```text
+0 0 0
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *arr = (int*) calloc(3, sizeof(int));
+    if (arr == NULL) return 1;
+
+    for (int i = 0; i < 3; i++) printf("%d ", arr[i]);
+    printf("\n");
+
+    free(arr);
+    return 0;
+}
+```
+:::
+
+### 21. Predict the Initial Values of 4 Elements
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *arr = (int*) calloc(4, sizeof(int));
+    if (arr == NULL) return 1;
+
+    for (int i = 0; i < 4; i++) {
+        printf("%d ", arr[i]);
+    }
+    printf("\n");
+
+    free(arr);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+0 0 0 0
+```
+:::
+
+### 22. Predict the Initial Values of 5 Elements
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *arr = (int*) calloc(5, sizeof(int));
+    if (arr == NULL) return 1;
+
+    for (int i = 0; i < 5; i++) {
+        printf("%d ", arr[i]);
+    }
+    printf("\n");
+
+    free(arr);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+0 0 0 0 0
+```
+:::
+
+### 23. Predict the Initial Values of 6 Elements
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *arr = (int*) calloc(6, sizeof(int));
+    if (arr == NULL) return 1;
+
+    for (int i = 0; i < 6; i++) {
+        printf("%d ", arr[i]);
+    }
+    printf("\n");
+
+    free(arr);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+0 0 0 0 0 0
+```
+:::
+
+### 24. Change Values in a `calloc()` Array
+**Question:** Use `calloc()` to allocate four integers. Store `5`, `10`, `15`, and `20` in the array, print them using a loop, and free the memory.
+
+**Expected Program Output:**
+```text
+5 10 15 20
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *arr = (int*) calloc(4, sizeof(int));
+    if (arr == NULL) return 1;
+
+    for (int i = 0; i < 4; i++) arr[i] = (i + 1) * 5;
+    for (int i = 0; i < 4; i++) printf("%d ", arr[i]);
+    printf("\n");
+
+    free(arr);
+    return 0;
+}
+```
+:::
+
+### 25. Add Values to the Initial Zeros
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *a = (int*) calloc(4, sizeof(int));
+    a[1] = 7;
+    a[3] = 9;
+    for (int i = 0; i < 4; i++) printf("%d ", a[i]);
+    printf("\n");
+    free(a);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+0 7 0 9
+```
+:::
+
+### 26. Read Values into a `calloc()` Array
+**Question:** Read the number of elements, allocate the array with `calloc()`, read all values, print their sum, and free the array.
+
+**Expected Program Output:**
+```text
+3
+2 4 6
+Sum: 12
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n, sum = 0;
+    scanf("%d", &n);
+
+    int *arr = (int*) calloc(n, sizeof(int));
+    if (arr == NULL) return 1;
+
+    for (int i = 0; i < n; i++) {
+        scanf("%d", &arr[i]);
+        sum += arr[i];
+    }
+
+    printf("Sum: %d\n", sum);
+    free(arr);
+    return 0;
+}
+```
+:::
+
+## Part 4 — Releasing Memory with `free()`
+
+Call `free(pointer)` when you are finished using allocated memory. After freeing it, set the pointer to `NULL` when you no longer need it.
+
+### 27. Free One Allocated Integer
+**Question:** Allocate memory for one integer, store `12`, print it, free the memory, and set the pointer to `NULL`.
+
+**Expected Program Output:**
+```text
+12
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *ptr = (int*) malloc(sizeof(int));
+    if (ptr == NULL) return 1;
+
+    *ptr = 12;
+    printf("%d\n", *ptr);
+
+    free(ptr);
+    ptr = NULL;
+    return 0;
+}
+```
+:::
+
+### 28. Print Before Freeing
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *p = (int*) malloc(sizeof(int));
+    *p = 31;
+    printf("Value: %d\n", *p);
+    free(p);
+    p = NULL;
+    printf("Memory released\n");
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+Value: 31
+Memory released
+```
+:::
+
+### 29. Allocate and Free Two Arrays
+**Question:** Allocate one array for three integers using `malloc()` and another array for three integers using `calloc()`. Print `Both arrays allocated`, then free both arrays.
+
+**Expected Program Output:**
+```text
+Both arrays allocated
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *a = (int*) malloc(3 * sizeof(int));
+    int *b = (int*) calloc(3, sizeof(int));
+
+    if (a == NULL || b == NULL) {
+        free(a);
+        free(b);
+        return 1;
+    }
+
+    printf("Both arrays allocated\n");
+    free(a);
+    free(b);
+    return 0;
+}
+```
+:::
+
+### 30. Free Two Arrays
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *a = (int*) malloc(2 * sizeof(int));
+    int *b = (int*) calloc(2, sizeof(int));
+    a[0] = 6;
+    a[1] = 8;
+    printf("%d %d\n", a[0], a[1]);
+    printf("%d %d\n", b[0], b[1]);
+    free(a);
+    free(b);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+6 8
+0 0
+```
+:::
+
+## Part 5 — Resizing Memory with `realloc()`
+
+`realloc()` changes the size of a block that was allocated earlier. Store its result in a temporary pointer so the original allocation is not lost if resizing fails.
+
+### 31. Increase an Array from Two to Four Elements
+**Question:** Allocate an array for two integers and store `10` and `20`. Use `realloc()` to increase its size to four integers. Store `30` and `40` in the new positions, print all four values, and free the array.
+
+**Expected Program Output:**
+```text
+10 20 30 40
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *arr = (int*) malloc(2 * sizeof(int));
+    if (arr == NULL) return 1;
+
+    arr[0] = 10;
+    arr[1] = 20;
+
+    int *temp = (int*) realloc(arr, 4 * sizeof(int));
+    if (temp == NULL) {
+        free(arr);
+        return 1;
+    }
+    arr = temp;
+
+    arr[2] = 30;
+    arr[3] = 40;
+
+    for (int i = 0; i < 4; i++) printf("%d ", arr[i]);
+    printf("\n");
+    free(arr);
+    return 0;
+}
+```
+:::
+
+### 32. Keep the Original Values after Resizing
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *a = (int*) malloc(2 * sizeof(int));
+    a[0] = 5;
+    a[1] = 9;
+
+    int *temp = (int*) realloc(a, 3 * sizeof(int));
+    if (temp == NULL) {
+        free(a);
+        return 1;
+    }
+    a = temp;
+    a[2] = 13;
+
+    for (int i = 0; i < 3; i++) printf("%d ", a[i]);
+    printf("\n");
+    free(a);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+5 9 13
+```
+:::
+
+### 33. Increase the Array Using the User's Size
+**Question:** Read an initial number of elements and then a larger number of elements. Allocate the initial array, read its values, resize it with `realloc()`, read the additional values, print the complete array, and free it.
+
+**Expected Program Output:**
+```text
+2
+4 8
+4
+12 16
+4 8 12 16
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int oldSize, newSize;
+    scanf("%d", &oldSize);
+
+    int *arr = (int*) malloc(oldSize * sizeof(int));
+    if (arr == NULL) return 1;
+
+    for (int i = 0; i < oldSize; i++) scanf("%d", &arr[i]);
+
+    scanf("%d", &newSize);
+    int *temp = (int*) realloc(arr, newSize * sizeof(int));
+    if (temp == NULL) {
+        free(arr);
+        return 1;
+    }
+    arr = temp;
+
+    for (int i = oldSize; i < newSize; i++) scanf("%d", &arr[i]);
+
+    for (int i = 0; i < newSize; i++) printf("%d ", arr[i]);
+    printf("\n");
+    free(arr);
+    return 0;
+}
+```
+:::
+
+### 34. Resize Twice
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *a = (int*) malloc(1 * sizeof(int));
+    a[0] = 7;
+
+    int *temp = (int*) realloc(a, 2 * sizeof(int));
+    if (temp == NULL) { free(a); return 1; }
+    a = temp;
+    a[1] = 14;
+
+    temp = (int*) realloc(a, 3 * sizeof(int));
+    if (temp == NULL) { free(a); return 1; }
+    a = temp;
+    a[2] = 21;
+
+    for (int i = 0; i < 3; i++) printf("%d ", a[i]);
+    printf("\n");
+    free(a);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+7 14 21
+```
+:::
+
+## Part 6 — Double Pointers
+
+A double pointer stores the address of another pointer. For example, `int **pp = &p;` and `**pp` accesses the integer.
+
+### 35. Access a Value Using a Double Pointer
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int main(void) {
+    int x = 5;
+    int *p = &x;
+    int **pp = &p;
+    printf("%d\n", **pp);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+5
+```
+:::
+
+### 36. Change a Value Using a Double Pointer
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+int main(void) {
+    int x = 3;
+    int *p = &x;
+    int **pp = &p;
+    **pp = 11;
+    printf("%d\n", x);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+11
+```
+:::
+
+### 37. Print an Allocated Integer Using a Double Pointer
+**Question:** Allocate memory for one integer using `malloc()`. Create a double pointer that points to the pointer. Store `50` using the double pointer and print the value. Free the allocated memory.
+
+**Expected Program Output:**
+```text
+50
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *p = (int*) malloc(sizeof(int));
+    if (p == NULL) return 1;
+
+    int **pp = &p;
+    **pp = 50;
+    printf("%d\n", **pp);
+
+    free(p);
+    return 0;
+}
+```
+:::
+
+### 38. Double Pointer and Dynamic Array
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *p = (int*) malloc(3 * sizeof(int));
+    int **pp = &p;
+
+    (*pp)[0] = 2;
+    (*pp)[1] = 4;
+    (*pp)[2] = 6;
+
+    printf("%d\n", (*pp)[0] + (*pp)[1] + (*pp)[2]);
+    free(p);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+12
+```
+:::
+
+## Part 7 — Dynamic Two-Dimensional Arrays
+
+A dynamically allocated two-dimensional array can use an `int **`: first allocate the row pointers, then allocate the elements of each row. Free each row before freeing the row-pointer array.
+
+### 39. Allocate a Two-Dimensional Array
+**Question:** Write a program that dynamically allocates a 2-by-3 integer array using `int **`. Store the value `1` in every element, print the matrix, and free all allocated memory.
+
+**Expected Program Output:**
+```text
+1 1 1
+1 1 1
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int rows = 2, cols = 3;
+    int **matrix = (int**) malloc(rows * sizeof(int*));
+    if (matrix == NULL) return 1;
+
+    for (int i = 0; i < rows; i++) {
+        matrix[i] = (int*) malloc(cols * sizeof(int));
+        if (matrix[i] == NULL) {
+            for (int j = 0; j < i; j++) free(matrix[j]);
+            free(matrix);
+            return 1;
+        }
+    }
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) matrix[i][j] = 1;
+    }
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) printf("%d ", matrix[i][j]);
+        printf("\n");
+    }
+
+    for (int i = 0; i < rows; i++) free(matrix[i]);
+    free(matrix);
+    return 0;
+}
+```
+:::
+
+### 40. Fill a Matrix with Row and Column Numbers
+**Question:** Dynamically allocate a 3-by-3 matrix. Store `(row + 1) * (column + 1)` in each position, print the matrix, and free all memory.
+
+**Expected Program Output:**
+```text
+1 2 3
+2 4 6
+3 6 9
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int rows = 3, cols = 3;
+    int **m = (int**) malloc(rows * sizeof(int*));
+    if (m == NULL) return 1;
+
+    for (int i = 0; i < rows; i++) {
+        m[i] = (int*) malloc(cols * sizeof(int));
+        if (m[i] == NULL) {
+            for (int j = 0; j < i; j++) free(m[j]);
+            free(m);
+            return 1;
+        }
+    }
+
+    for (int i = 0; i < rows; i++)
+        for (int j = 0; j < cols; j++)
+            m[i][j] = (i + 1) * (j + 1);
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) printf("%d ", m[i][j]);
+        printf("\n");
+    }
+
+    for (int i = 0; i < rows; i++) free(m[i]);
+    free(m);
+    return 0;
+}
+```
+:::
+
+### 41. Read Values from a Dynamic Matrix
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int **m = (int**) malloc(2 * sizeof(int*));
+    for (int i = 0; i < 2; i++) m[i] = (int*) malloc(2 * sizeof(int));
+
+    m[0][0] = 1; m[0][1] = 2;
+    m[1][0] = 3; m[1][1] = 4;
+
+    printf("%d\n", m[0][1] + m[1][0]);
+
+    for (int i = 0; i < 2; i++) free(m[i]);
+    free(m);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+5
+```
+:::
+
+### 42. Calculate the Sum of a Dynamic Matrix
+**Question:** Dynamically allocate a 2-by-2 matrix, read four integers, calculate and print their sum, and free all memory.
+
+**Expected Program Output:**
+```text
+1 2 3 4
+Sum: 10
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int **m = (int**) malloc(2 * sizeof(int*));
+    if (m == NULL) return 1;
+
+    for (int i = 0; i < 2; i++) {
+        m[i] = (int*) malloc(2 * sizeof(int));
+        if (m[i] == NULL) {
+            for (int j = 0; j < i; j++) free(m[j]);
+            free(m);
+            return 1;
+        }
+    }
+
+    int sum = 0;
+    for (int i = 0; i < 2; i++)
+        for (int j = 0; j < 2; j++) {
+            scanf("%d", &m[i][j]);
+            sum += m[i][j];
+        }
+
+    printf("Sum: %d\n", sum);
+
+    for (int i = 0; i < 2; i++) free(m[i]);
+    free(m);
+    return 0;
+}
+```
+:::
+
+## Part 8 — Functions That Return Dynamic Arrays
+
+A function can allocate an array and return its pointer. The code that receives the pointer is responsible for freeing the memory.
+
+### 43. Create an Array in a Function
+**Question:** Write a function `createArray(int n)` that allocates an array of `n` integers, fills it with the values `1` to `n`, and returns the pointer. In `main()`, print the array and free it.
+
+**Expected Program Output:**
+```text
+1 2 3 4 5
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int* createArray(int n) {
+    int *arr = (int*) malloc(n * sizeof(int));
+    if (arr == NULL) return NULL;
+
+    for (int i = 0; i < n; i++) arr[i] = i + 1;
+    return arr;
+}
+
+int main(void) {
+    int n = 5;
+    int *values = createArray(n);
+    if (values == NULL) return 1;
+
+    for (int i = 0; i < n; i++) printf("%d ", values[i]);
+    printf("\n");
+
+    free(values);
+    return 0;
+}
+```
+:::
+
+### 44. Create Square Numbers in a Function
+**Question:** Write a function `createSquareArray(int n)` that returns a dynamically allocated array containing the first `n` square numbers. Print the array in `main()` and free it.
+
+**Expected Program Output:**
+```text
+1 4 9 16 25
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int* createSquareArray(int n) {
+    int *arr = (int*) malloc(n * sizeof(int));
+    if (arr == NULL) return NULL;
+
+    for (int i = 0; i < n; i++) arr[i] = (i + 1) * (i + 1);
+    return arr;
+}
+
+int main(void) {
+    int n = 5;
+    int *squares = createSquareArray(n);
+    if (squares == NULL) return 1;
+
+    for (int i = 0; i < n; i++) printf("%d ", squares[i]);
+    printf("\n");
+
+    free(squares);
+    return 0;
+}
+```
+:::
+
+### 45. Predict the Values Returned by the Function
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int* makeValues(int n) {
+    int *a = (int*) malloc(n * sizeof(int));
+    if (a == NULL) return NULL;
+    for (int i = 0; i < n; i++) a[i] = (i + 1) * 3;
+    return a;
+}
+
+int main(void) {
+    int *p = makeValues(4);
+    for (int i = 0; i < 4; i++) printf("%d ", p[i]);
+    printf("\n");
+    free(p);
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+3 6 9 12
+```
+:::
+
+## Part 9 — Mixed Practice
+
+The final exercises combine the same techniques: allocate, use the memory, resize when needed, and free every allocated block.
+
+### 46. Read Numbers and Grow the Array
+**Question:** Start with space for two integers. Read two values. Then use `realloc()` to make space for two more integers, read them, print all four values, and free the array.
+
+**Expected Program Output:**
+```text
+3 6
+9 12
+3 6 9 12
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *arr = (int*) malloc(2 * sizeof(int));
+    if (arr == NULL) return 1;
+
+    for (int i = 0; i < 2; i++) scanf("%d", &arr[i]);
+
+    int *temp = (int*) realloc(arr, 4 * sizeof(int));
+    if (temp == NULL) {
+        free(arr);
+        return 1;
+    }
+    arr = temp;
+
+    for (int i = 2; i < 4; i++) scanf("%d", &arr[i]);
+
+    for (int i = 0; i < 4; i++) printf("%d ", arr[i]);
+    printf("\n");
+
+    free(arr);
+    return 0;
+}
+```
+:::
+
+### 47. Copy One Dynamic Array into Another
+**Question:** Read five integers into an array allocated with `malloc()`. Allocate a second array with `calloc()`, copy the values into it, print the copied values, and free both arrays.
+
+**Expected Program Output:**
+```text
+2 4 6 8 10
+2 4 6 8 10
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n = 5;
+    int *a = (int*) malloc(n * sizeof(int));
+    int *b = (int*) calloc(n, sizeof(int));
+    if (a == NULL || b == NULL) {
+        free(a);
+        free(b);
+        return 1;
+    }
+
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    for (int i = 0; i < n; i++) b[i] = a[i];
+
+    for (int i = 0; i < n; i++) printf("%d ", b[i]);
+    printf("\n");
+
+    free(a);
+    free(b);
+    return 0;
+}
+```
+:::
+
+### 48. Complete Dynamic Array Program
+**Question:** Read `n`, allocate an array with `malloc()`, read `n` integers, find the largest value, print it, and free the memory.
+
+**Expected Program Output:**
+```text
+5
+4 9 2 7 6
+Largest: 9
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n;
+    scanf("%d", &n);
+
+    int *arr = (int*) malloc(n * sizeof(int));
+    if (arr == NULL) return 1;
+
+    for (int i = 0; i < n; i++) scanf("%d", &arr[i]);
+
+    int largest = arr[0];
+    for (int i = 1; i < n; i++)
+        if (arr[i] > largest) largest = arr[i];
+
+    printf("Largest: %d\n", largest);
+    free(arr);
+    return 0;
+}
+```
+:::

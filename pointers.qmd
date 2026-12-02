@@ -481,7 +481,7 @@ Start both outputs with the first value, then compare against the others.
 
 ## Part 3: Pointers and Arrays
 
-An array name acts like a pointer to its first element. `arr[i]` means the same as `*(arr + i)`. Adding `1` to an `int` pointer moves it to the next `int`, not to the next byte.
+An array name acts like a pointer to its first element. `arr[i]` means the same as `*(arr + i)`. Adding `1` to an array's pointer moves it to the array's next element, not to the next byte.
 
 ### 15. Array Name as a Pointer
 **Question:** Predict the output.

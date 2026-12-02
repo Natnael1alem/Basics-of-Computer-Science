@@ -12,6 +12,7 @@ Welcome! this site is a collection of beginner-friendly C programming practice n
 - [Arrays](arrays.qmd)
 - [Functions](functions.qmd)
 - [Pointers](pointers.qmd)
+- [Dynamic Memory Allocation](dynamic_memory_allocation.qmd)
 
 ## How to use the notebooks
 
